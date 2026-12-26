@@ -82,6 +82,7 @@ body.lectura .feedwrap{background:#e9e5db}
 .badges{display:flex;gap:8px;flex-wrap:wrap}
 .badge{border:1px dashed var(--line);color:var(--dim);padding:5px 10px;border-radius:999px;font-size:.8em}
 .badge.on{border-style:solid;border-color:var(--amber);color:var(--amber)}
+#badges-note a{color:var(--amber)}
 .lvl{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--panel2)}
 .lvl.locked{opacity:.45}
 .lvl.done{border-color:var(--green)}
@@ -126,8 +127,9 @@ footer{padding:10px 18px;border-top:1px solid var(--line);font-size:.75em;color:
       <p class="note" id="c-intro"></p>
     </div>
     <div class="box">
-      <h2>Insignias</h2>
+      <h2>Insignias de esta fase</h2>
       <div class="badges" id="badges"></div>
+      <p class="note" id="badges-note"></p>
     </div>
     <div class="box">
       <h2>Niveles de evidencia</h2>
@@ -303,10 +305,10 @@ const ALIAS_DB = {
  'mei.sketch':[{web:'Galería de arte Albar', txt:'Portafolio público de Mei Lin Z. · acepta encargos', fecha:'hace 1 mes'}],
  'lucia.mrt':[{web:'Club Vóley Albar · plantilla', txt:'Cadete femenino · Lucía M.', fecha:'temporada actual'}]
 };
+const FORM_INSIGNIA = 'https://docs.google.com/forms/d/e/1FAIpQLScmvSs5vKvqFu6NvYvTBwODBYPgQ9GTckeMqBYR9KWdXYU80g/viewform';
 const BADGES = [
  {id:'rastreador', n:'Rastreador', at:2},
- {id:'analista', n:'Analista de metadatos', at:3},
- {id:'auditor', n:'Auditor (tras la auditoría)', at:99}
+ {id:'analista', n:'Analista de metadatos', at:3}
 ];
 
 /* ===================== ESTADO ===================== */
@@ -385,7 +387,15 @@ function renderConsole(){
   const pct = Math.round(100 * s.lvl / c.niveles.length);
   $('#c-bar').style.width = pct + '%';
   document.querySelector('[role=progressbar]').setAttribute('aria-valuenow', pct);
-  $('#badges').innerHTML = BADGES.filter(b=>caso!=='tutorial' || b.at<=2).map(b=>`<span class="badge ${s.lvl>=b.at?'on':''}">${s.lvl>=b.at?'★':'☆'} ${b.n}</span>`).join('');
+  if(caso==='tutorial'){
+    $('#badges').innerHTML = '';
+    $('#badges-note').textContent = 'En el caso de práctica no hay insignias. En la Operación Perfil podréis pedir Rastreador (nivel 2) y Analista de metadatos (nivel 3).';
+  } else {
+    $('#badges').innerHTML = BADGES.map(b=>`<span class="badge ${s.lvl>=b.at?'on':''}">${s.lvl>=b.at?'✔ ya podéis pedirla':'nivel '+b.at}: ${b.n}</span>`).join('');
+    $('#badges-note').innerHTML = BADGES.some(b=>s.lvl>=b.at)
+      ? `El portavoz la pide en el <a href="${FORM_INSIGNIA}" target="_blank" rel="noopener">formulario de solicitud de insignia ↗</a>, con una frase que explique cómo la conseguisteis. Cuando el profesor la valide, aparecerá en dorado en el Tablero de logros.`
+      : 'Superad los niveles para poder pedir cada insignia. Las pide el portavoz y las valida el profesor.';
+  }
   $('#levels').innerHTML = c.niveles.map((n,i)=>{
     const done = i < s.lvl, open = i === s.lvl, used = (s.pistas[i]||0);
     let h = `<div class="lvl ${done?'done':''} ${!done&&!open?'locked':''}"><div class="lvl-h"><b>Nivel ${i+1} · ${n.t}</b><span>${done?'✓ resuelto':open?'en curso':'bloqueado'}</span></div>`;
@@ -396,7 +406,7 @@ function renderConsole(){
       for(let k=0;k<used;k++) h += `<div class="msg hint">Pista ${k+1}: ${esc(n.pistas[k])}</div>`;
       if(n.cruce && c.pareja) h += `<div class="pair"><button class="btn" data-pareja="1">Ver perfil @${esc(CASOS[c.pareja].alias)}</button> <span class="note">Coordinad con el equipo que lo investiga.</span></div>`;
     }
-    if(done) h += `<div class="msg ok">Evidencia confirmada. Anotadla en el tablero.</div>`;
+    if(done){ const bb = caso!=='tutorial' && BADGES.find(b=>b.at===i+1); h += `<div class="msg ok">Evidencia confirmada. Anotadla en el tablero.${bb?` Ya podéis pedir la insignia <b>${bb.n}</b>.`:''}</div>`; }
     return h + `</div>`;
   }).join('') + (s.lvl >= c.niveles.length ? `<div class="msg ok">Caso completado. Siguiente paso: la auditoría (dato → riesgo → medida).</div>` : '');
 }
