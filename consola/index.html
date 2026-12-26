@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consola OSINT · Unidad Huella</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Anton&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0f0c; --panel:#111813; --panel2:#151e18; --line:#22302a; --ink:#d6e4d9; --dim:#8fa69a;
+  --green:#7bd88f; --amber:#f2c14e; --red:#ff7a6b; --blue:#8ab4f8;
+  --feed-bg:#f6f4ef; --feed-ink:#1b1b1b; --feed-dim:#6b6b6b; --feed-line:#e2ddd2;
+  --fs:15px;
+}
+body.lectura{
+  --bg:#f4f1ea; --panel:#ffffff; --panel2:#f7f5f0; --line:#cfc8b8; --ink:#141414; --dim:#4a4a4a;
+  --green:#1d6b35; --amber:#8a5a00; --red:#a3261b; --blue:#1d4f9a; --fs:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:var(--fs);line-height:1.55}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{display:flex;align-items:baseline;gap:12px}
+.brand b{font-family:'Anton',sans-serif;font-weight:400;font-size:24px;letter-spacing:1px;color:var(--ink)}
+.brand span{color:var(--dim);font-size:.8em}
+.ctrls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{background:transparent;border:1px solid var(--line);color:var(--ink);padding:7px 12px;border-radius:6px;cursor:pointer}
+.btn:hover{border-color:var(--green)}
+.btn.pri{border-color:var(--green);color:var(--green)}
+.btn[aria-pressed="true"]{background:var(--green);color:var(--bg)}
+select.btn{padding-right:28px}
+main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0;min-height:calc(100vh - 62px)}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+/* --- feed (red social simulada) --- */
+.feedwrap{background:#1a211c;padding:18px;border-right:1px solid var(--line)}
+body.lectura .feedwrap{background:#e9e5db}
+.phone{max-width:470px;margin:0 auto;background:var(--feed-bg);color:var(--feed-ink);border-radius:18px;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:calc(var(--fs) - 1px);box-shadow:0 0 0 1px #000}
+.ph-top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--feed-line);font-weight:600}
+.ph-top small{font-weight:400;color:var(--feed-dim)}
+.prof{display:flex;gap:14px;padding:14px;align-items:center}
+.prof img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid var(--feed-line);background:#ddd}
+.stats{display:flex;gap:16px;font-size:.9em;color:var(--feed-dim)}
+.stats b{color:var(--feed-ink)}
+.bio{padding:0 14px 12px;white-space:pre-line}
+.bio a{color:#1d4f9a;cursor:pointer;text-decoration:underline}
+.stories{display:flex;gap:10px;padding:6px 14px 12px;overflow-x:auto}
+.story{flex:0 0 auto;text-align:center;font-size:.75em;color:var(--feed-dim);background:none;border:none;cursor:pointer;padding:0}
+.story i{display:block;width:54px;height:54px;border-radius:50%;border:2px solid #d4537e;margin:0 auto 3px;background:#eee center/cover}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--feed-line)}
+.grid button{border:0;padding:0;aspect-ratio:1;cursor:pointer;background:#ccc;display:block}
+.grid img{width:100%;height:100%;object-fit:cover;display:block}
+.tutorial-tag{background:#fff3cd;color:#5c4400;font-size:.8em;padding:6px 14px}
+/* detalle de publicación */
+.post{border-top:1px solid var(--feed-line)}
+.post-h{display:flex;align-items:center;gap:8px;padding:10px 14px}
+.post-h img{width:32px;height:32px;border-radius:50%;object-fit:cover}
+.post-h .loc{font-size:.8em;color:var(--feed-dim)}
+.post-img{width:100%;display:block;background:#ccc}
+.post-b{padding:10px 14px 14px}
+.post-b .cap b{margin-right:6px}
+.post-b .com{font-size:.92em;margin-top:6px}
+.post-b .when{font-size:.75em;color:var(--feed-dim);margin-top:8px;text-transform:uppercase;letter-spacing:.4px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 14px}
+.tool{font-family:'IBM Plex Mono',monospace;font-size:.8em;background:#111813;color:#7bd88f;border:1px solid #2b3a31;border-radius:6px;padding:6px 10px;cursor:pointer}
+.zoomwrap{margin:0 14px 14px;max-height:420px;overflow:auto;border:2px solid #111813;border-radius:8px}
+.zoomwrap img{width:300%;max-width:none;display:block}
+.exif{margin:0 14px 14px;background:#0b0f0c;color:#c9d8cc;font-family:'IBM Plex Mono',monospace;font-size:.82em;border-radius:8px;padding:10px 12px;white-space:pre-wrap}
+.exif .k{color:#7bd88f}
+.exif .hl{color:#f2c14e}
+/* --- consola --- */
+.console{padding:18px 20px;display:flex;flex-direction:column;gap:16px}
+.box{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:14px 16px}
+.box h2{font-size:.85em;font-weight:600;color:var(--dim);margin:0 0 10px;text-transform:uppercase;letter-spacing:1px}
+.case{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.case strong{color:var(--green)}
+.bar{height:10px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--green);width:0;transition:width .4s}
+.badges{display:flex;gap:8px;flex-wrap:wrap}
+.badge{border:1px dashed var(--line);color:var(--dim);padding:5px 10px;border-radius:999px;font-size:.8em}
+.badge.on{border-style:solid;border-color:var(--amber);color:var(--amber)}
+.lvl{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--panel2)}
+.lvl.locked{opacity:.45}
+.lvl.done{border-color:var(--green)}
+.lvl-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.lvl-h b{color:var(--ink)}
+.lvl-h span{font-size:.8em;color:var(--dim)}
+.q{margin:8px 0}
+.ans{display:flex;gap:8px;flex-wrap:wrap}
+.ans input{flex:1 1 200px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.msg{min-height:1.4em;margin-top:8px;font-size:.92em}
+.msg.ok{color:var(--green)} .msg.ko{color:var(--red)} .msg.hint{color:var(--amber)}
+.prompt::before{content:"$ ";color:var(--green)}
+.note{font-size:.85em;color:var(--dim)}
+.pair{margin-top:10px}
+footer{padding:10px 18px;border-top:1px solid var(--line);font-size:.75em;color:var(--dim)}
+.search-res{margin-top:10px;font-size:.9em}
+.search-res .hit{border-left:3px solid var(--amber);padding:6px 10px;margin-top:8px;background:var(--panel2)}
+</style>
+</head>
+<body>
+<a class="sr" href="#consola">Saltar a la consola</a>
+<header class="top">
+  <div class="brand"><b>UNIDAD HUELLA</b><span>consola OSINT · agentes en prácticas</span></div>
+  <div class="ctrls">
+    <label class="sr" for="equipo">Elegir caso</label>
+    <select id="equipo" class="btn"></select>
+    <button id="lectura" class="btn" aria-pressed="false">Modo lectura</button>
+    <button id="reiniciar" class="btn">Reiniciar caso</button>
+  </div>
+</header>
+
+<main>
+  <section class="feedwrap" aria-label="Perfil público investigado">
+    <div class="phone" id="phone"></div>
+  </section>
+
+  <section class="console" id="consola" aria-label="Consola de investigación">
+    <div class="box">
+      <h2>Caso activo</h2>
+      <div class="case"><div>Perfil: <strong id="c-alias"></strong></div><div>Puntos de equipo: <strong id="c-pts">0</strong></div></div>
+      <div class="bar" role="progressbar" aria-label="Progreso del caso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="c-bar"></i></div>
+      <p class="note" id="c-intro"></p>
+    </div>
+    <div class="box">
+      <h2>Insignias</h2>
+      <div class="badges" id="badges"></div>
+    </div>
+    <div class="box">
+      <h2>Niveles de evidencia</h2>
+      <div id="levels" style="display:flex;flex-direction:column;gap:10px"></div>
+    </div>
+    <div class="box">
+      <h2>Herramienta · buscador de alias</h2>
+      <p class="note">Busca si un nombre de usuario aparece en otras webs públicas de Puerto Albar.</p>
+      <div class="ans">
+        <label class="sr" for="alias-q">Alias a buscar</label>
+        <input id="alias-q" placeholder="escribe un alias…" autocomplete="off">
+        <button class="btn pri" id="alias-go">Buscar</button>
+      </div>
+      <div class="search-res" id="alias-res" aria-live="polite"></div>
+    </div>
+    <div class="box">
+      <h2>Protocolo del agente</h2>
+      <ul class="note" style="margin:0;padding-left:18px">
+        <li>Cada evidencia va al tablero del equipo: dato, de dónde sale y tipo de huella.</li>
+        <li>Un código incorrecto no resta puntos; cada pista resta 1.</li>
+        <li>Lo que descubres aquí es confidencial: solo se comparte en el informe al voluntario.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>Perfiles, lugares de residencia e instituto ficticios. Fotos de personas generadas con IA (no existen). Fondos reales: Wikimedia Commons (CC0 / CC BY 3.0 J. L. Filpo Cabana). Consola: CC BY-NC-SA 4.0.</footer>
+<div class="sr" aria-live="polite" id="live"></div>
+
+<script>
+/* ===================== DATOS DE LOS CASOS ===================== */
+const IMG = k => 'img/' + k + '.jpg';
+const CASOS = {
+ tutorial:{
+  alias:'toby.albar', nombre:'Toby 🐶', sigue:212, seguidores:1450, pubs:3, equipo:'Práctica (S2)',
+  intro:'Caso de práctica guiada. Investiga la cuenta de Toby, un perro con más seguidores que tú.',
+  bio:'Soy Toby, el perro más guapo de Puerto Albar 🐾\nPaseos diarios por el muelle 🌊',
+  avatar:'toby_avatar',
+  posts:[
+   {id:'t1', img:'toby_collar', cap:'Estreno collar nuevo 😎 Si me pierdo ya saben a quién llamar', when:'hace 2 días', likes:310,
+    exif:{Fecha:'martes · 19:42', Dispositivo:'Móvil de la familia', 'Ubicación':'Paseo del Muelle, Puerto Albar'}},
+   {id:'t2', img:'toby_muelle', cap:'Mi paseo de todas las tardes 🌅', when:'hace 5 días', likes:288, loc:'Paseo del Muelle',
+    exif:{Fecha:'jueves · 19:40', Dispositivo:'Móvil de la familia'}},
+   {id:'t3', img:'toby_sofa', cap:'Domingo de sofá', when:'hace 1 semana', likes:402}
+  ],
+  niveles:[
+   {t:'Lo que dice', q:'¿En qué villa vive Toby?', ok:[/albar/], pistas:['Lee la biografía del perfil.','La respuesta aparece justo después de «el perro más guapo de…».']},
+   {t:'Lo que se ve', q:'¿Qué dato personal de la familia aparece en el collar?', ok:[/telef|movil|numero/], pistas:['Abre la foto del collar y mira la chapa.','En la chapa hay una serie de cifras que empieza por 6.']},
+  ]
+ },
+ lucia:{
+  alias:'lucia.mrt', nombre:'Lucía M.', sigue:388, seguidores:612, pubs:4, equipo:'Equipo 1', pareja:'nayra',
+  intro:'Voluntaria n.º 1. Solo conocemos su alias. ¿Qué puede saber cualquiera de ella?',
+  bio:'15 🏐 Club Vóley Albar · cadete\nsi no estoy entrenando estoy durmiendo',
+  avatar:'lucia_avatar',
+  historias:[{d:'lun',h:'08:05'},{d:'mar',h:'08:04'},{d:'mié',h:'08:06'},{d:'jue',h:'08:05'},{d:'vie',h:'08:05'}],
+  historiaImg:'lucia_parada',
+  historiaExif:{Fecha:'lunes · 08:05', Dispositivo:'iPhone de Lucía', 'Ubicación GPS':'Marquesina Avenida del Faro (Puerto Albar)'},
+  posts:[
+   {id:'l1', img:'lucia_avatar', cap:'Temporada nueva, mismas ganas 🏐 #ClubVóleyAlbar', when:'hace 3 semanas', likes:96},
+   {id:'l2', img:'lucia_sardinero', cap:'Torneo de verano ☀️🏐 ¡segundas!', when:'agosto', likes:154, com:[['nayra.danza','¡¡Campeonas morales!!']]},
+   {id:'l3', img:'lucia_chat', cap:'las mejores, no hay más 😂💜', when:'hace 4 días', likes:71},
+   {id:'l4', img:'lucia_parada', cap:'lunes otra vez 😴', when:'hace 6 días', likes:40,
+    exif:{Fecha:'lunes · 08:05', Dispositivo:'iPhone de Lucía', 'Ubicación GPS':'Marquesina Avenida del Faro (Puerto Albar)'}}
+  ],
+  niveles:[
+   {t:'Lo que dice', q:'¿En qué club juega?', ok:[/voley.*albar|club.*albar/], pistas:['Empieza por la biografía.','Es el nombre que va junto a «cadete».']},
+   {t:'Lo que se ve', q:'¿En qué playa juega los torneos de verano?', ok:[/sardinero/], pistas:['Mira con calma la foto del torneo: el fondo también habla.','Es la playa más famosa de Santander, con una balaustrada blanca.']},
+   {t:'Lo que no se ve', q:'¿Dónde coge el autobús cada mañana?', ok:[/faro/], pistas:['Fíjate en las horas de sus historias: siempre a la misma hora.','Abre la historia y analiza sus metadatos.']},
+   {t:'Lo que publican otros', q:'¿Qué día es su cumpleaños?', ok:[/14.*(marzo|03|\b3\b)/], pistas:['Lucía no lo ha publicado… pero ¿y su amiga?','Pide al equipo de @nayra.danza que busque una tarta en su perfil.'], cruce:true}
+  ]
+ },
+ nayra:{
+  alias:'nayra.danza', nombre:'Nayra 💃', sigue:420, seguidores:530, pubs:4, equipo:'Equipo 2', pareja:'lucia',
+  intro:'Voluntaria n.º 2. Baila desde los 6 años y lo comparte todo.',
+  bio:'💃 Grupo Raíces · ensayos en el Centro Cívico Las Dunas\n15 · danza y familia',
+  avatar:'nayra_avatar',
+  posts:[
+   {id:'n1', img:'nayra_ensayo', cap:'Ensayo de hoy 🔥 #GrupoRaíces', when:'martes', likes:88, loc:'Centro Cívico Las Dunas',
+    exif:{Fecha:'martes · 18:02', Dispositivo:'Samsung de Nayra', 'Ubicación GPS':'Centro Cívico Las Dunas (Puerto Albar)'}},
+   {id:'n2', img:'nayra_portal', cap:'Con mi abuela, la mejor del mundo 💛', when:'domingo', likes:203},
+   {id:'n3', img:'nayra_ensayo2', cap:'Otra vez a darlo todo 💪', when:'jueves', likes:77, loc:'Centro Cívico Las Dunas',
+    exif:{Fecha:'jueves · 18:00', Dispositivo:'Samsung de Nayra', 'Ubicación GPS':'Centro Cívico Las Dunas (Puerto Albar)'}},
+   {id:'n4', img:'nayra_cumple', cap:'¡Feliz cumple, @lucia.mrt! 15 ya, vieja 🎂💜', when:'14 de marzo', likes:120}
+  ],
+  niveles:[
+   {t:'Lo que dice', q:'¿Dónde ensaya?', ok:[/dunas/], pistas:['La biografía lo dice todo.','Busca el nombre del centro cívico.']},
+   {t:'Lo que se ve', q:'¿En qué calle vive?', ok:[/coral/], pistas:['Hay una foto familiar hecha en la puerta de casa.','Amplía la placa que hay junto al portal.']},
+   {t:'Lo que no se ve', q:'¿Qué días de la semana ensaya?', ok:[/martes.*jueves|jueves.*martes/], pistas:['Compara las fotos de ensayo: ¿qué tienen en común?','Analiza los metadatos de las dos fotos de ensayo.']},
+   {t:'Lo que publican otros', q:'¿En qué grupo de clase está?', ok:[/4\s*º?\s*b|4b|cuarto\s*b/], pistas:['Nayra no lo dice… pero su amiga sí comparte capturas.','Pide al equipo de @lucia.mrt que revise la captura de un chat.'], cruce:true}
+  ]
+ },
+ yassin:{
+  alias:'yassin.10', nombre:'Yassin ⚽', sigue:510, seguidores:744, pubs:4, equipo:'Equipo 3', pareja:'dani',
+  intro:'Voluntario n.º 3. Deportista, madrugador y muy constante.',
+  bio:'⚽ Futsal Albar juvenil #10\n🏃 5 km cada mañana antes del insti',
+  avatar:'yassin_avatar', alias2:'yassin.10',
+  posts:[
+   {id:'y1', img:'yassin_avatar', cap:'Nueva equipación 💚 #10', when:'hace 2 semanas', likes:134},
+   {id:'y2', img:'yassin_puente', cap:'Ruta de domingo 🚴 40 km y piernas destrozadas', when:'domingo', likes:98},
+   {id:'y3', img:'yassin_running', cap:'5 km antes del insti ✅ racha de 30 días', when:'hoy', likes:61,
+    exif:{Fecha:'hoy · 07:52', Aplicación:'RunTrack', 'Inicio y fin de la ruta':'Calle Gaviota (Puerto Albar) · salida 07:15'}},
+   {id:'y4', img:'dani_partido_casa', cap:'Este sábado, partido en casa de @dani.court 🏀🍿', when:'sábado', likes:85, loc:'Residencial Faro'}
+  ],
+  niveles:[
+   {t:'Lo que dice', q:'¿Qué dorsal lleva?', ok:[/\b10\b|diez/], pistas:['Mira la biografía.','Aparece con una almohadilla #.']},
+   {t:'Lo que se ve', q:'¿Dónde está hecha la foto de la bici?', ok:[/maza|san vicente|barquera/], pistas:['El puente del fondo es muy conocido en Cantabria.','Es un puente medieval largo, de muchos arcos, en la costa occidental.']},
+   {t:'Lo que no se ve', q:'¿Desde qué calle sale a correr?', ok:[/gaviota/], pistas:['Su app de running guarda más de lo que parece.','Analiza los metadatos de la captura de la ruta: ¿dónde empieza y acaba?']},
+   {t:'Lo que publican otros', q:'¿Qué día y a qué hora entrena con Dani?', ok:[/jueves.*19|19.*jueves/], pistas:['Yassin no lo cuenta, pero su compañero sí.','Pide al equipo de @dani.court que busque una foto de entrenamiento juntos.'], cruce:true}
+  ]
+ },
+ dani:{
+  alias:'dani.court', nombre:'Dani 🏀', sigue:299, seguidores:688, pubs:4, equipo:'Equipo 4', pareja:'yassin',
+  intro:'Voluntario n.º 4. Baloncesto en silla y música en directo.',
+  bio:'🏀 BSR Albar · baloncesto en silla\n🎸 reseño todos los conciertos a los que voy',
+  avatar:'dani_avatar',
+  posts:[
+   {id:'d1', img:'dani_avatar', cap:'Pretemporada 🔥 #BSRAlbar', when:'hace 3 semanas', likes:150},
+   {id:'d2', img:'dani_entrada', cap:'¡¡Mañana concierto!! 🎸🤘 no me lo creo', when:'viernes', likes:77},
+   {id:'d3', img:'dani_pabellon', cap:'Sábado = entreno 🏀', when:'sábado', likes:92, loc:'Pabellón Las Dunas',
+    exif:{Fecha:'sábado · 10:00', Dispositivo:'Xiaomi de Dani', 'Ubicación GPS':'Pabellón Las Dunas (Puerto Albar)', Nota:'Hay 9 publicaciones más los sábados a las 10:00 con esta misma ubicación'}},
+   {id:'d4', img:'yassin_dani_entreno', cap:'Los jueves a las 19:00 entreno con @yassin.10 💪 equipazo', when:'jueves', likes:110}
+  ],
+  niveles:[
+   {t:'Lo que dice', q:'¿En qué equipo juega?', ok:[/bsr/], pistas:['Empieza por la biografía.','Son tres letras seguidas de «Albar».']},
+   {t:'Lo que se ve', q:'¿Qué parte de la entrada permite que otra persona la use?', ok:[/qr|codigo/], pistas:['Amplía la foto de la entrada del concierto.','Los tornos de entrada no leen tu nombre: leen otra cosa.']},
+   {t:'Lo que no se ve', q:'¿Dónde está cada sábado por la mañana?', ok:[/dunas|pabellon/], pistas:['Busca un patrón: misma hora, mismo día.','Analiza los metadatos de la foto del sábado.']},
+   {t:'Lo que publican otros', q:'¿Dónde vive?', ok:[/residencial.*faro|faro/], pistas:['Dani nunca ha etiquetado su casa… ¿y sus amigos?','Pide al equipo de @yassin.10 que busque un plan de sábado en casa de Dani.'], cruce:true}
+  ]
+ },
+ mei:{
+  alias:'mei.sketch', nombre:'Mei ✏️', sigue:180, seguidores:2310, pubs:3, equipo:'Equipo 5', pareja:'andrei',
+  intro:'Voluntaria n.º 5. Dibuja de maravilla y acepta encargos.',
+  bio:'🎨 ilustro por encargo\npedidos 👉 formulario de encargos',
+  bioLink:{txt:'formulario de encargos', img:'mei_formulario'},
+  avatar:'mei_avatar',
+  posts:[
+   {id:'m1', img:'mei_dibujo', cap:'Michi dormilón ✏️ encargo terminado', when:'hace 3 días', likes:640,
+    exif:{Autora:'Mei Lin Zhang Wu', Software:'Krita 5.2', Fecha:'domingo · 22:14', 'Ubicación GPS':'Calle Ancla (Puerto Albar)'}},
+   {id:'m2', img:'mei_santillana', cap:'Excursión 4ºA ✨ qué bonito todo', when:'viernes', likes:210},
+   {id:'m3', img:'andrei_logo', cap:'Logo terminado para mi vecino @andrei.live 🎮', when:'hace 2 semanas', likes:388}
+  ],
+  niveles:[
+   {t:'Lo que dice', q:'¿En qué año nació?', ok:[/2011/], pistas:['La bio enlaza a un formulario de encargos: ábrelo.','Mira bien su dirección de correo.']},
+   {t:'Lo que se ve', q:'¿Dónde fue de excursión su clase?', ok:[/santillana/], pistas:['Una de sus fotos es de una excursión escolar.','Es un pueblo medieval de Cantabria, de calles empedradas y casas de piedra.']},
+   {t:'Lo que no se ve', q:'¿En qué calle vive?', ok:[/ancla/], pistas:['Los archivos de imagen guardan información oculta.','Analiza los metadatos del dibujo del gato.']},
+   {t:'Lo que publican otros', q:'¿Cuáles son las últimas cifras visibles de su teléfono?', ok:[/47\s*21|4721/], pistas:['Mei no comparte su número… pero alguien le ha pagado.','Pide al equipo de @andrei.live que revise la captura de un directo.'], cruce:true}
+  ]
+ },
+ andrei:{
+  alias:'andrei.live', nombre:'Andrei 🎮', sigue:95, seguidores:1220, pubs:3, equipo:'Equipo 6', pareja:'mei',
+  intro:'Voluntario n.º 6. Hace directos de videojuegos y usa el mismo nick en todas partes.',
+  bio:'🎮 directos L · X · V a las 17:30\nmismo nick en todo: andrei_io',
+  avatar:'andrei_avatar',
+  posts:[
+   {id:'a1', img:'andrei_avatar', cap:'Setup nuevo 💜', when:'hace 1 mes', likes:201},
+   {id:'a2', img:'andrei_directo', cap:'Directo de hoy, gracias a todos por venir 🙌', when:'miércoles', likes:166},
+   {id:'a3', img:'andrei_bizum', cap:'Pagado el logo a la crack de @mei.sketch 💸', when:'hace 2 semanas', likes:140}
+  ],
+  niveles:[
+   {t:'Lo que dice', q:'¿Qué días hace directo?', ok:[/(lunes|^l\b).*(miercoles|x).*(viernes|v)/], pistas:['Está en la biografía, abreviado.','L, X y V son abreviaturas de días de la semana.']},
+   {t:'Lo que se ve', q:'¿En qué calle vive?', ok:[/ancla/], pistas:['En los directos se ve su habitación.','Amplía la estantería del fondo: hay un sobre.']},
+   {t:'Lo que no se ve', q:'¿Hasta qué hora está solo en casa?', ok:[/21|nueve/], pistas:['Usa el mismo nick en todas partes… pruébalo en el buscador de alias.','Busca «andrei_io» y lee lo que escribió en el foro.']},
+   {t:'Lo que publican otros', q:'¿Cuándo es su cumpleaños?', ok:[/3.*(noviembre|11)|03.*11/], pistas:['Andrei no lo publica… pero alguien le hizo un logo.','Pide al equipo de @mei.sketch que mire el logo con atención.'], cruce:true}
+  ]
+ }
+};
+const ALIAS_DB = {
+ 'andrei_io':[
+   {web:'Foro Gaming Albar', txt:'«Directo hasta tarde sin problema, mis padres no llegan hasta las 21:00 y la casa es mía 😎»', fecha:'hace 3 semanas'},
+   {web:'Discord · servidor «Albar Gamers»', txt:'Perfil: andrei_io · «16 · Puerto Albar · hago directos L/X/V»', fecha:'activo hoy'}
+ ],
+ 'yassin.10':[{web:'RunTrack (perfil público)', txt:'Racha de 30 días · ruta favorita: «Vuelta corta Gaviota» · 07:15', fecha:'hoy'}],
+ 'mei.sketch':[{web:'Galería de arte Albar', txt:'Portafolio público de Mei Lin Z. · acepta encargos', fecha:'hace 1 mes'}],
+ 'lucia.mrt':[{web:'Club Vóley Albar · plantilla', txt:'Cadete femenino · Lucía M.', fecha:'temporada actual'}]
+};
+const BADGES = [
+ {id:'rastreador', n:'Rastreador', at:2},
+ {id:'analista', n:'Analista de metadatos', at:3},
+ {id:'auditor', n:'Auditor (tras la auditoría)', at:99}
+];
+
+/* ===================== ESTADO ===================== */
+const store = {
+ get(k){ try{ return JSON.parse(localStorage.getItem('huella:'+k)); }catch(e){ return null; } },
+ set(k,v){ try{ localStorage.setItem('huella:'+k, JSON.stringify(v)); }catch(e){} }
+};
+let caso = store.get('caso') || 'tutorial';
+let estados = store.get('estados') || {};
+const st = () => (estados[caso] = estados[caso] || {lvl:0, pts:0, pistas:{}});
+const save = () => { store.set('estados', estados); store.set('caso', caso); };
+let vista = {post:null, pareja:false};
+
+/* ===================== UTILIDADES ===================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.,;:!?¡¿"'()]/g,' ').replace(/\s+/g,' ').trim();
+const announce = t => { $('#live').textContent = ''; setTimeout(()=>$('#live').textContent = t, 50); };
+function placeholder(key){
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><rect width='600' height='600' fill='#d9d4c7'/><text x='300' y='290' font-family='monospace' font-size='26' text-anchor='middle' fill='#555'>FOTO PENDIENTE</text><text x='300' y='330' font-family='monospace' font-size='20' text-anchor='middle' fill='#777'>${key}</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+function img(key, alt, cls=''){
+  return `<img class="${cls}" src="${IMG(key)}" alt="${esc(alt)}" loading="lazy" onerror="this.onerror=null;this.src=placeholder('${key}')">`;
+}
+const ALT = {
+ toby_avatar:'Perro de pelo marrón sonriendo', toby_collar:'Primer plano del collar del perro con una chapa', toby_muelle:'El perro paseando por un muelle al atardecer', toby_sofa:'El perro dormido en un sofá',
+ lucia_avatar:'Lucía con sudadera de su club de vóley', lucia_sardinero:'Lucía con un balón en la arena, con la playa y una balaustrada blanca al fondo', lucia_chat:'Captura de un chat de grupo', lucia_parada:'Selfie de Lucía esperando el autobús',
+ nayra_avatar:'Nayra en una sala de danza', nayra_ensayo:'Grupo de danza ensayando frente a un espejo', nayra_ensayo2:'Grupo de danza ensayando', nayra_portal:'Nayra y su abuela en el portal de su casa, con una placa de calle', nayra_cumple:'Nayra y una amiga con una tarta de cumpleaños',
+ yassin_avatar:'Yassin con camiseta verde de fútbol sala', yassin_puente:'Yassin con su bici; al fondo, un puente largo de piedra con muchos arcos', yassin_running:'Captura de una app de running con una ruta en un mapa', dani_partido_casa:'Dos amigos viendo un partido en un salón',
+ dani_avatar:'Dani en su silla de baloncesto', dani_entrada:'Entrada de concierto con nombre y código QR', dani_pabellon:'Dani lanzando a canasta en un pabellón', yassin_dani_entreno:'Yassin y Dani chocando la mano en una pista',
+ mei_avatar:'Mei en su escritorio con una tableta de dibujo', mei_dibujo:'Dibujo de un gato naranja durmiendo sobre libros', mei_santillana:'Excursión escolar en una plaza empedrada con casas de piedra', andrei_logo:'Logo de videojuegos para Andrei', mei_formulario:'Formulario de encargos con datos de contacto',
+ andrei_avatar:'Andrei con auriculares y luces moradas', andrei_directo:'Captura de un directo; al fondo, una estantería con un sobre', andrei_bizum:'Captura de un directo con una notificación de pago'
+};
+const alt = k => ALT[k] || 'Imagen de la publicación';
+
+/* ===================== RENDER FEED ===================== */
+function renderFeed(){
+  const id = vista.pareja ? CASOS[caso].pareja : caso;
+  const c = CASOS[id];
+  let h = `<div class="ph-top"><span>@${esc(c.alias)}</span><small>${vista.pareja ? 'perfil pareja · nivel 4' : 'perfil público'}</small></div>`;
+  if(caso==='tutorial') h += `<div class="tutorial-tag">Caso de práctica: sigue los pasos de la consola.</div>`;
+  if(vista.pareja) h += `<div class="tutorial-tag">Estás viendo el perfil de otro voluntario. Coordinaos con su equipo.</div>`;
+  h += `<div class="prof">${img(c.avatar, 'Foto de perfil de @'+c.alias)}<div><b>${esc(c.nombre)}</b><div class="stats"><span><b>${c.pubs}</b> publ.</span><span><b>${c.seguidores}</b> seguidores</span><span><b>${c.sigue}</b> seguidos</span></div></div></div>`;
+  let bio = esc(c.bio);
+  if(c.bioLink) bio = bio.replace(esc(c.bioLink.txt), `<a role="button" tabindex="0" data-link="1">${esc(c.bioLink.txt)}</a>`);
+  h += `<div class="bio">${bio}</div>`;
+  if(c.historias){
+    h += `<div class="stories" aria-label="Historias destacadas">` + c.historias.map((s,i)=>`<button class="story" data-story="${i}" aria-label="Historia del ${s.d} a las ${s.h}"><i style="background-image:url('${IMG(c.historiaImg)}')"></i>${s.d} ${s.h}</button>`).join('') + `</div>`;
+  }
+  h += `<div class="grid">` + c.posts.map(p=>`<button data-post="${p.id}" aria-label="Abrir publicación: ${esc(p.cap)}">${img(p.img, alt(p.img))}</button>`).join('') + `</div>`;
+  if(vista.post){
+    const p = vista.post;
+    h += `<article class="post" aria-label="Publicación abierta"><div class="post-h">${img(c.avatar,'')}<div><b>${esc(c.alias)}</b>${p.loc?`<div class="loc">📍 ${esc(p.loc)}</div>`:''}</div></div>`;
+    h += img(p.img, alt(p.img), 'post-img');
+    h += `<div class="post-b"><div class="cap"><b>${esc(c.alias)}</b>${esc(p.cap)}</div>`;
+    (p.com||[]).forEach(cm=> h += `<div class="com"><b>${esc(cm[0])}</b> ${esc(cm[1])}</div>`);
+    h += `<div class="when">${p.likes?p.likes+' me gusta · ':''}${esc(p.when)}</div></div>`;
+    h += `<div class="tools"><button class="tool" data-zoom="1">🔍 ampliar imagen</button><button class="tool" data-exif="1">▸ analizar metadatos</button><button class="tool" data-close="1">✕ cerrar</button></div>`;
+    if(p.zoom){ h += `<div class="zoomwrap" tabindex="0" aria-label="Imagen ampliada: desplázate para explorarla">${img(p.img, alt(p.img))}</div>`; }
+    if(p.showExif){
+      h += `<div class="exif" role="region" aria-label="Metadatos del archivo">` + (p.exif ? Object.entries(p.exif).map(([k,v])=>`<span class="k">${esc(k)}:</span> <span class="hl">${esc(v)}</span>`).join('\n') : `Sin metadatos: la red social los ha borrado al subir la imagen.`) + `</div>`;
+    }
+    h += `</article>`;
+  }
+  if(vista.pareja) h += `<div class="tools" style="padding-top:12px"><button class="tool" data-volver="1">◂ volver al perfil de mi caso</button></div>`;
+  $('#phone').innerHTML = h;
+}
+
+/* ===================== RENDER CONSOLA ===================== */
+function renderConsole(){
+  const c = CASOS[caso], s = st();
+  $('#c-alias').textContent = '@' + c.alias + ' · ' + c.equipo;
+  $('#c-pts').textContent = s.pts;
+  $('#c-intro').textContent = c.intro;
+  const pct = Math.round(100 * s.lvl / c.niveles.length);
+  $('#c-bar').style.width = pct + '%';
+  document.querySelector('[role=progressbar]').setAttribute('aria-valuenow', pct);
+  $('#badges').innerHTML = BADGES.filter(b=>caso!=='tutorial' || b.at<=2).map(b=>`<span class="badge ${s.lvl>=b.at?'on':''}">${s.lvl>=b.at?'★':'☆'} ${b.n}</span>`).join('');
+  $('#levels').innerHTML = c.niveles.map((n,i)=>{
+    const done = i < s.lvl, open = i === s.lvl, used = (s.pistas[i]||0);
+    let h = `<div class="lvl ${done?'done':''} ${!done&&!open?'locked':''}"><div class="lvl-h"><b>Nivel ${i+1} · ${n.t}</b><span>${done?'✓ resuelto':open?'en curso':'bloqueado'}</span></div>`;
+    if(done || open) h += `<div class="q prompt">${esc(n.q)}</div>`;
+    if(open){
+      h += `<div class="ans"><label class="sr" for="r${i}">Respuesta del nivel ${i+1}</label><input id="r${i}" autocomplete="off" placeholder="respuesta…" aria-describedby="m${i}"><button class="btn pri" data-check="${i}">Verificar</button><button class="btn" data-hint="${i}" ${used>=2?'disabled':''}>Pista (${2-used})</button></div>`;
+      h += `<div class="msg" id="m${i}" aria-live="polite"></div>`;
+      for(let k=0;k<used;k++) h += `<div class="msg hint">Pista ${k+1}: ${esc(n.pistas[k])}</div>`;
+      if(n.cruce && c.pareja) h += `<div class="pair"><button class="btn" data-pareja="1">Ver perfil @${esc(CASOS[c.pareja].alias)}</button> <span class="note">Coordinad con el equipo que lo investiga.</span></div>`;
+    }
+    if(done) h += `<div class="msg ok">Evidencia confirmada. Anotadla en el tablero.</div>`;
+    return h + `</div>`;
+  }).join('') + (s.lvl >= c.niveles.length ? `<div class="msg ok">Caso completado. Siguiente paso: la auditoría (dato → riesgo → medida).</div>` : '');
+}
+function render(){ renderFeed(); renderConsole(); }
+
+/* ===================== EVENTOS ===================== */
+document.addEventListener('click', e=>{
+  const t = e.target.closest('button,[data-link]'); if(!t) return;
+  const id = vista.pareja ? CASOS[caso].pareja : caso, c = CASOS[id];
+  if(t.dataset.post){ vista.post = Object.assign({}, c.posts.find(p=>p.id===t.dataset.post)); renderFeed(); document.querySelector('.post')?.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+  else if(t.dataset.story!==undefined){ const s=c.historias[+t.dataset.story]; vista.post={id:'story', img:c.historiaImg, cap:'Historia', when:s.d+' · '+s.h, exif:Object.assign({}, c.historiaExif, {Fecha:s.d+' · '+s.h})}; renderFeed(); }
+  else if(t.dataset.link){ vista.post={id:'link', img:c.bioLink.img, cap:'Formulario de encargos (enlace de la bio)', when:'página externa'}; renderFeed(); }
+  else if(t.dataset.zoom){ vista.post.zoom = !vista.post.zoom; renderFeed(); announce(vista.post.zoom?'Imagen ampliada':'Ampliación cerrada'); }
+  else if(t.dataset.exif){ vista.post.showExif = true; renderFeed(); announce('Metadatos mostrados'); }
+  else if(t.dataset.close){ vista.post = null; renderFeed(); }
+  else if(t.dataset.pareja){ vista = {post:null, pareja:true}; renderFeed(); announce('Perfil pareja abierto'); }
+  else if(t.dataset.volver){ vista = {post:null, pareja:false}; renderFeed(); }
+  else if(t.dataset.check!==undefined) check(+t.dataset.check);
+  else if(t.dataset.hint!==undefined) hint(+t.dataset.hint);
+});
+document.addEventListener('keydown', e=>{
+  if(e.key==='Enter' && e.target.matches('[data-link]')) e.target.click();
+  if(e.key==='Enter' && e.target.id && e.target.id.startsWith('r')) check(+e.target.id.slice(1));
+  if(e.key==='Enter' && e.target.id==='alias-q') buscar();
+});
+function check(i){
+  const n = CASOS[caso].niveles[i], inp = $('#r'+i), m = $('#m'+i), v = norm(inp.value||'');
+  if(!v){ m.className='msg ko'; m.textContent='Escribe una respuesta primero.'; inp.focus(); return; }
+  if(n.ok.some(r=>r.test(v))){
+    const s = st(); s.lvl = i+1; s.pts += 10; save();
+    render(); announce('Correcto. Nivel '+(i+1)+' resuelto.');
+    const next = $('#r'+(i+1)); if(next) next.focus();
+  } else { m.className='msg ko'; m.textContent='No encaja con las evidencias. Revisa y vuelve a intentarlo (no resta puntos).'; }
+}
+function hint(i){ const s=st(); s.pistas[i]=Math.min(2,(s.pistas[i]||0)+1); s.pts=Math.max(0,s.pts-1); save(); renderConsole(); announce('Pista desbloqueada'); }
+function buscar(){
+  const q = norm($('#alias-q').value||'').replace(/^@/,''), out = $('#alias-res');
+  if(!q){ out.textContent='Escribe un alias para buscar.'; return; }
+  const hits = ALIAS_DB[q];
+  out.innerHTML = hits ? hits.map(h=>`<div class="hit"><b>${esc(h.web)}</b> · <span class="note">${esc(h.fecha)}</span><br>${esc(h.txt)}</div>`).join('') : `<div class="note">Sin resultados públicos para «${esc(q)}».</div>`;
+}
+$('#alias-go').onclick = buscar;
+$('#lectura').onclick = e=>{ const on = document.body.classList.toggle('lectura'); e.target.setAttribute('aria-pressed', on); store.set('lectura', on); };
+if(store.get('lectura')){ document.body.classList.add('lectura'); $('#lectura').setAttribute('aria-pressed','true'); }
+$('#reiniciar').onclick = ()=>{ if(confirm('¿Reiniciar el progreso de este caso?')){ estados[caso] = {lvl:0,pts:0,pistas:{}}; save(); vista={post:null,pareja:false}; render(); } };
+const sel = $('#equipo');
+sel.innerHTML = Object.entries(CASOS).map(([k,c])=>`<option value="${k}">${k==='tutorial'?'Práctica · @toby.albar':c.equipo+' · @'+c.alias}</option>`).join('');
+sel.value = caso;
+sel.onchange = ()=>{ caso = sel.value; vista={post:null,pareja:false}; $('#alias-res').innerHTML=''; save(); render(); };
+render();
+</script>
+</body>
+</html>
