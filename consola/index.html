@@ -389,7 +389,7 @@ function renderConsole(){
   document.querySelector('[role=progressbar]').setAttribute('aria-valuenow', pct);
   if(caso==='tutorial'){
     $('#badges').innerHTML = '';
-    $('#badges-note').textContent = 'En el caso de práctica no hay insignias. En la Operación Perfil podréis pedir Rastreador (nivel 2) y Analista de metadatos (nivel 3).';
+    $('#badges-note').textContent = 'En el caso de práctica no hay insignias. En la fase de Rastreo podréis pedir Rastreador (nivel 2) y Analista de metadatos (nivel 3).';
   } else {
     $('#badges').innerHTML = BADGES.map(b=>`<span class="badge ${s.lvl>=b.at?'on':''}">${s.lvl>=b.at?'✔ ya podéis pedirla':'nivel '+b.at}: ${b.n}</span>`).join('');
     $('#badges-note').innerHTML = BADGES.some(b=>s.lvl>=b.at)
