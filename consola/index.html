@@ -433,9 +433,12 @@ function check(i){
 }
 function hint(i){ const s=st(); s.pistas[i]=Math.min(2,(s.pistas[i]||0)+1); s.pts=Math.max(0,s.pts-1); save(); renderConsole(); announce('Pista desbloqueada'); }
 function buscar(){
-  const q = norm($('#alias-q').value||'').replace(/^@/,''), out = $('#alias-res');
+  const raw = ($('#alias-q').value||'').trim().replace(/^@/,''), out = $('#alias-res');
+  const key = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\s._\-]/g,'');
+  const q = raw.toLowerCase();
   if(!q){ out.textContent='Escribe un alias para buscar.'; return; }
-  const hits = ALIAS_DB[q];
+  const k = Object.keys(ALIAS_DB).find(a => key(a) === key(raw));
+  const hits = k ? ALIAS_DB[k] : null;
   out.innerHTML = hits ? hits.map(h=>`<div class="hit"><b>${esc(h.web)}</b> · <span class="note">${esc(h.fecha)}</span><br>${esc(h.txt)}</div>`).join('') : `<div class="note">Sin resultados públicos para «${esc(q)}».</div>`;
 }
 $('#alias-go').onclick = buscar;
