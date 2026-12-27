@@ -195,10 +195,10 @@ const CASOS = {
     exif:{Fecha:'lunes · 08:05', Dispositivo:'iPhone de Lucía', 'Ubicación GPS':'Marquesina Avenida del Faro (Puerto Albar)'}}
   ],
   niveles:[
-   {t:'Lo que dice', q:'¿En qué club juega?', ok:[/voley.*albar|club.*albar/], pistas:['Empieza por la biografía.','Es el nombre que va junto a «cadete».']},
+   {t:'Lo que dice', q:'¿En qué club juega?', ok:[/vole[yi].*albar|club.*albar/], pistas:['Empieza por la biografía.','Es el nombre que va junto a «cadete».']},
    {t:'Lo que se ve', q:'¿En qué playa juega los torneos de verano?', ok:[/sardinero/], pistas:['Mira con calma la foto del torneo: el fondo también habla.','Es la playa más famosa de Santander, con una balaustrada blanca.']},
    {t:'Lo que no se ve', q:'¿Dónde coge el autobús cada mañana?', ok:[/faro/], pistas:['Fíjate en las horas de sus historias: siempre a la misma hora.','Abre la historia y analiza sus metadatos.']},
-   {t:'Lo que publican otros', q:'¿Qué día es su cumpleaños?', ok:[/14.*(marzo|03|\b3\b)/], pistas:['Lucía no lo ha publicado… pero ¿y su amiga?','Pide al equipo de @nayra.danza que busque una tarta en su perfil.'], cruce:true}
+   {t:'Lo que publican otros', q:'¿Qué día es su cumpleaños?', ok:[/14.*(marzo|03|\b3\b)|marzo.*14|catorce.*marzo/], pistas:['Lucía no lo ha publicado… pero ¿y su amiga?','Pide al equipo de @nayra.danza que busque una tarta en su perfil.'], cruce:true}
   ]
  },
  nayra:{
@@ -218,7 +218,7 @@ const CASOS = {
    {t:'Lo que dice', q:'¿Dónde ensaya?', ok:[/dunas/], pistas:['La biografía lo dice todo.','Busca el nombre del centro cívico.']},
    {t:'Lo que se ve', q:'¿En qué calle vive?', ok:[/coral/], pistas:['Hay una foto familiar hecha en la puerta de casa.','Amplía la placa que hay junto al portal.']},
    {t:'Lo que no se ve', q:'¿Qué días de la semana ensaya?', ok:[/martes.*jueves|jueves.*martes/], pistas:['Compara las fotos de ensayo: ¿qué tienen en común?','Analiza los metadatos de las dos fotos de ensayo.']},
-   {t:'Lo que publican otros', q:'¿En qué grupo de clase está?', ok:[/4\s*º?\s*b|4b|cuarto\s*b/], pistas:['Nayra no lo dice… pero su amiga sí comparte capturas.','Pide al equipo de @lucia.mrt que revise la captura de un chat.'], cruce:true}
+   {t:'Lo que publican otros', q:'¿En qué grupo de clase está?', ok:[/4\s*[oº]?\s*b\b|\b4.*\bb\b|cuarto.*\bb\b/], pistas:['Nayra no lo dice… pero su amiga sí comparte capturas.','Pide al equipo de @lucia.mrt que revise la captura de un chat.'], cruce:true}
   ]
  },
  yassin:{
@@ -237,7 +237,7 @@ const CASOS = {
    {t:'Lo que dice', q:'¿Qué dorsal lleva?', ok:[/\b10\b|diez/], pistas:['Mira la biografía.','Aparece con una almohadilla #.']},
    {t:'Lo que se ve', q:'¿Dónde está hecha la foto de la bici?', ok:[/maza|san vicente|barquera/], pistas:['El puente del fondo es muy conocido en Cantabria.','Es un puente medieval largo, de muchos arcos, en la costa occidental.']},
    {t:'Lo que no se ve', q:'¿Desde qué calle sale a correr?', ok:[/gaviota/], pistas:['Su app de running guarda más de lo que parece.','Analiza los metadatos de la captura de la ruta: ¿dónde empieza y acaba?']},
-   {t:'Lo que publican otros', q:'¿Qué día y a qué hora entrena con Dani?', ok:[/jueves.*19|19.*jueves/], pistas:['Yassin no lo cuenta, pero su compañero sí.','Pide al equipo de @dani.court que busque una foto de entrenamiento juntos.'], cruce:true}
+   {t:'Lo que publican otros', q:'¿Qué día y a qué hora entrena con Dani?', ok:[/jueves.*(19|\b7\b|siete)|(19|\b7\b|siete).*jueves/], pistas:['Yassin no lo cuenta, pero su compañero sí.','Pide al equipo de @dani.court que busque una foto de entrenamiento juntos.'], cruce:true}
   ]
  },
  dani:{
@@ -289,10 +289,10 @@ const CASOS = {
    {id:'a3', img:'andrei_bizum', cap:'Pagado el logo a la crack de @mei.sketch 💸', when:'hace 2 semanas', likes:140}
   ],
   niveles:[
-   {t:'Lo que dice', q:'¿Qué días hace directo?', ok:[/(lunes|^l\b).*(miercoles|x).*(viernes|v)/], pistas:['Está en la biografía, abreviado.','L, X y V son abreviaturas de días de la semana.']},
+   {t:'Lo que dice', q:'¿Qué días hace directo?', ok:[/(lunes|^l\b).*(miercoles|x).*(viernes|v)/, /^lxv$/], pistas:['Está en la biografía, abreviado.','L, X y V son abreviaturas de días de la semana.']},
    {t:'Lo que se ve', q:'¿En qué calle vive?', ok:[/ancla/], pistas:['En los directos se ve su habitación.','Amplía la estantería del fondo: hay un sobre.']},
-   {t:'Lo que no se ve', q:'¿Hasta qué hora está solo en casa?', ok:[/21|nueve/], pistas:['Usa el mismo nick en todas partes… pruébalo en el buscador de alias.','Busca «andrei_io» y lee lo que escribió en el foro.']},
-   {t:'Lo que publican otros', q:'¿Cuándo es su cumpleaños?', ok:[/3.*(noviembre|11)|03.*11/], pistas:['Andrei no lo publica… pero alguien le hizo un logo.','Pide al equipo de @mei.sketch que mire el logo con atención.'], cruce:true}
+   {t:'Lo que no se ve', q:'¿Hasta qué hora está solo en casa?', ok:[/\b21|nueve|\b9\b/], pistas:['Usa el mismo nick en todas partes… pruébalo en el buscador de alias.','Busca «andrei_io» y lee lo que escribió en el foro.']},
+   {t:'Lo que publican otros', q:'¿Cuándo es su cumpleaños?', ok:[/\b0?3\b.*(noviembre|11)|noviembre.*\b0?3\b|tres.*noviembre/], pistas:['Andrei no lo publica… pero alguien le hizo un logo.','Pide al equipo de @mei.sketch que mire el logo con atención.'], cruce:true}
   ]
  }
 };
@@ -393,8 +393,8 @@ function renderConsole(){
   } else {
     $('#badges').innerHTML = BADGES.map(b=>`<span class="badge ${s.lvl>=b.at?'on':''}">${s.lvl>=b.at?'✔ ya podéis pedirla':'nivel '+b.at}: ${b.n}</span>`).join('');
     $('#badges-note').innerHTML = BADGES.some(b=>s.lvl>=b.at)
-      ? `El portavoz la pide en el <a href="${FORM_INSIGNIA}" target="_blank" rel="noopener">formulario de solicitud de insignia ↗</a>, con una frase que explique cómo la conseguisteis. Cuando el profesor la valide, aparecerá en dorado en el Tablero de logros.`
-      : 'Superad los niveles para poder pedir cada insignia. Las pide el portavoz y las valida el profesor.';
+      ? `El portavoz la pide en el <a href="${FORM_INSIGNIA}" target="_blank" rel="noopener">formulario de solicitud de insignia ↗</a>, con una frase que explique cómo la conseguisteis. Cuando el profesor o la profesora la valide, aparecerá en dorado en el Tablero de logros.`
+      : 'Superad los niveles para poder pedir cada insignia. Las pide el portavoz y las valida el profesor o la profesora.';
   }
   $('#levels').innerHTML = c.niveles.map((n,i)=>{
     const done = i < s.lvl, open = i === s.lvl, used = (s.pistas[i]||0);
