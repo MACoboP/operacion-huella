@@ -149,8 +149,8 @@ footer{padding:10px 18px;border-top:1px solid var(--line);font-size:.75em;color:
       <h2>Protocolo del agente</h2>
       <ul class="note" style="margin:0;padding-left:18px">
         <li>Cada evidencia va al tablero del equipo: dato, de dónde sale y tipo de huella.</li>
-        <li>Un código incorrecto no resta puntos; cada pista resta 1.</li>
-        <li>Lo que descubres aquí es confidencial: solo se comparte en el informe al voluntario.</li>
+        <li>Cada nivel suma 10 puntos de equipo y cada pista resta 1. Una respuesta incorrecta no resta puntos.</li>
+        <li>Lo que descubres aquí es confidencial: solo se usa en el tablero de evidencias y en el informe al voluntario.</li>
       </ul>
     </div>
   </section>
@@ -163,7 +163,7 @@ footer{padding:10px 18px;border-top:1px solid var(--line);font-size:.75em;color:
 const IMG = k => 'img/' + k + '.jpg';
 const CASOS = {
  tutorial:{
-  alias:'toby.albar', nombre:'Toby 🐶', sigue:212, seguidores:1450, pubs:3, equipo:'Práctica (S2)',
+  alias:'toby.albar', nombre:'Toby 🐶', sigue:212, seguidores:1450, pubs:3, equipo:'Práctica (Fase 1)',
   intro:'Caso de práctica guiada. Investiga la cuenta de Toby, un perro con más seguidores que tú.',
   bio:'Soy Toby, el perro más guapo de Puerto Albar 🐾\nPaseos diarios por el muelle 🌊',
   avatar:'toby_avatar',
@@ -393,7 +393,7 @@ function renderConsole(){
   } else {
     $('#badges').innerHTML = BADGES.map(b=>`<span class="badge ${s.lvl>=b.at?'on':''}">${s.lvl>=b.at?'✔ ya podéis pedirla':'nivel '+b.at}: ${b.n}</span>`).join('');
     $('#badges-note').innerHTML = BADGES.some(b=>s.lvl>=b.at)
-      ? `El portavoz la pide en el <a href="${FORM_INSIGNIA}" target="_blank" rel="noopener">formulario de solicitud de insignia ↗</a>, con una frase que explique cómo la conseguisteis. Cuando el profesor o la profesora la valide, aparecerá en dorado en el Tablero de logros.`
+      ? `El portavoz la pide en el <a href="${FORM_INSIGNIA}" target="_blank" rel="noopener">formulario de solicitud de insignia ↗</a>, con una frase que explique cómo la conseguisteis. Cuando el profesor o la profesora la valide, se pondrá en dorado en el Tablero de logros.`
       : 'Superad los niveles para poder pedir cada insignia. Las pide el portavoz y las valida el profesor o la profesora.';
   }
   $('#levels').innerHTML = c.niveles.map((n,i)=>{
@@ -436,12 +436,13 @@ function check(i){
   const n = CASOS[caso].niveles[i], inp = $('#r'+i), m = $('#m'+i), v = norm(inp.value||'');
   if(!v){ m.className='msg ko'; m.textContent='Escribe una respuesta primero.'; inp.focus(); return; }
   if(n.ok.some(r=>r.test(v))){
-    const s = st(); s.lvl = i+1; s.pts += 10; save();
+    const s = st(); s.lvl = i+1; s.pts = puntos(s); save();
     render(); announce('Correcto. Nivel '+(i+1)+' resuelto.');
     const next = $('#r'+(i+1)); if(next) next.focus();
   } else { m.className='msg ko'; m.textContent='No encaja con las evidencias. Revisa y vuelve a intentarlo (no resta puntos).'; }
 }
-function hint(i){ const s=st(); s.pistas[i]=Math.min(2,(s.pistas[i]||0)+1); s.pts=Math.max(0,s.pts-1); save(); renderConsole(); announce('Pista desbloqueada'); }
+const puntos = s => Math.max(0, 10*s.lvl - Object.values(s.pistas).reduce((a,b)=>a+b,0));
+function hint(i){ const s=st(); s.pistas[i]=Math.min(2,(s.pistas[i]||0)+1); s.pts=puntos(s); save(); renderConsole(); announce('Pista desbloqueada'); }
 function buscar(){
   const raw = ($('#alias-q').value||'').trim().replace(/^@/,''), out = $('#alias-res');
   const key = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\s._\-]/g,'');
