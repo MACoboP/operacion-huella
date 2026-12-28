@@ -413,17 +413,19 @@ function renderConsole(){
 function render(){ renderFeed(); renderConsole(); }
 
 /* ===================== EVENTOS ===================== */
+/* Lleva a la vista lo que se acaba de abrir (la consola suele verse dentro de un marco) */
+const mostrar = (sel, block='nearest') => setTimeout(()=>document.querySelector(sel)?.scrollIntoView({behavior:'smooth', block}), 120);
 document.addEventListener('click', e=>{
   const t = e.target.closest('button,[data-link]'); if(!t) return;
   const id = vista.pareja ? CASOS[caso].pareja : caso, c = CASOS[id];
-  if(t.dataset.post){ vista.post = Object.assign({}, c.posts.find(p=>p.id===t.dataset.post)); renderFeed(); document.querySelector('.post')?.scrollIntoView({behavior:'smooth',block:'nearest'}); }
-  else if(t.dataset.story!==undefined){ const s=c.historias[+t.dataset.story]; vista.post={id:'story', img:c.historiaImg, cap:'Historia', when:s.d+' · '+s.h, exif:Object.assign({}, c.historiaExif, {Fecha:s.d+' · '+s.h})}; renderFeed(); }
-  else if(t.dataset.link){ vista.post={id:'link', img:c.bioLink.img, cap:'Formulario de encargos (enlace de la bio)', when:'página externa'}; renderFeed(); }
+  if(t.dataset.post){ vista.post = Object.assign({}, c.posts.find(p=>p.id===t.dataset.post)); renderFeed(); mostrar('.post'); }
+  else if(t.dataset.story!==undefined){ const s=c.historias[+t.dataset.story]; vista.post={id:'story', img:c.historiaImg, cap:'Historia', when:s.d+' · '+s.h, exif:Object.assign({}, c.historiaExif, {Fecha:s.d+' · '+s.h})}; renderFeed(); mostrar('.post'); }
+  else if(t.dataset.link){ vista.post={id:'link', img:c.bioLink.img, cap:'Formulario de encargos (enlace de la bio)', when:'página externa'}; renderFeed(); mostrar('.post'); }
   else if(t.dataset.zoom){ vista.post.zoom = !vista.post.zoom; renderFeed(); announce(vista.post.zoom?'Imagen ampliada':'Ampliación cerrada'); }
-  else if(t.dataset.exif){ vista.post.showExif = true; renderFeed(); announce('Metadatos mostrados'); }
-  else if(t.dataset.close){ vista.post = null; renderFeed(); }
-  else if(t.dataset.pareja){ vista = {post:null, pareja:true}; renderFeed(); announce('Perfil pareja abierto'); }
-  else if(t.dataset.volver){ vista = {post:null, pareja:false}; renderFeed(); }
+  else if(t.dataset.exif){ vista.post.showExif = true; renderFeed(); announce('Metadatos mostrados'); mostrar('.exif'); }
+  else if(t.dataset.close){ vista.post = null; renderFeed(); mostrar('.grid'); }
+  else if(t.dataset.pareja){ vista = {post:null, pareja:true}; renderFeed(); announce('Perfil pareja abierto'); mostrar('.grid', 'end'); }
+  else if(t.dataset.volver){ vista = {post:null, pareja:false}; renderFeed(); mostrar('.grid', 'end'); }
   else if(t.dataset.check!==undefined) check(+t.dataset.check);
   else if(t.dataset.hint!==undefined) hint(+t.dataset.hint);
 });
