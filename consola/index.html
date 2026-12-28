@@ -176,7 +176,7 @@ const CASOS = {
   ],
   niveles:[
    {t:'Lo que dice', q:'¿En qué villa vive Toby?', ok:[/albar/], pistas:['Lee la biografía del perfil.','La respuesta aparece justo después de «el perro más guapo de…».']},
-   {t:'Lo que se ve', q:'¿Qué dato personal de la familia aparece en el collar?', ok:[/telef|movil|numero/], pistas:['Abre la foto del collar y mira la chapa.','En la chapa hay una serie de cifras que empieza por 6.']},
+   {t:'Lo que se ve', q:'¿Qué dato personal de la familia aparece en el collar?', ok:[/telef|movil|numero|\btlfn?o?\b|\btfno\b/], pistas:['Abre la foto del collar y mira la chapa.','En la chapa hay una serie de cifras que empieza por 6.']},
   ]
  },
  lucia:{
@@ -217,7 +217,7 @@ const CASOS = {
   niveles:[
    {t:'Lo que dice', q:'¿Dónde ensaya?', ok:[/dunas/], pistas:['La biografía lo dice todo.','Busca el nombre del centro cívico.']},
    {t:'Lo que se ve', q:'¿En qué calle vive?', ok:[/coral/], pistas:['Hay una foto familiar hecha en la puerta de casa.','Amplía la placa que hay junto al portal.']},
-   {t:'Lo que no se ve', q:'¿Qué días de la semana ensaya?', ok:[/martes.*jueves|jueves.*martes/], pistas:['Compara las fotos de ensayo: ¿qué tienen en común?','Analiza los metadatos de las dos fotos de ensayo.']},
+   {t:'Lo que no se ve', q:'¿Qué días de la semana ensaya?', ok:[/martes.*jueves|jueves.*martes|^m[ayrtes]*\s*[y\/-]?\s*j$/], pistas:['Compara las fotos de ensayo: ¿qué tienen en común?','Analiza los metadatos de las dos fotos de ensayo.']},
    {t:'Lo que publican otros', q:'¿En qué grupo de clase está?', ok:[/4\s*[oº]?\s*b\b|\b4.*\bb\b|cuarto.*\bb\b/], pistas:['Nayra no lo dice… pero su amiga sí comparte capturas.','Pide al equipo de @lucia.mrt que revise la captura de un chat.'], cruce:true}
   ]
  },
@@ -237,7 +237,7 @@ const CASOS = {
    {t:'Lo que dice', q:'¿Qué dorsal lleva?', ok:[/\b10\b|diez/], pistas:['Mira la biografía.','Aparece con una almohadilla #.']},
    {t:'Lo que se ve', q:'¿Dónde está hecha la foto de la bici?', ok:[/maza|san vicente|barquera/], pistas:['Mira el puente largo de piedra que hay al fondo: es muy conocido en Cantabria.','Está en una villa marinera de la costa occidental de Cantabria. Busca en Internet imágenes de sus puentes y compáralas con la foto.']},
    {t:'Lo que no se ve', q:'¿Desde qué calle sale a correr?', ok:[/gaviota/], pistas:['Su app de running guarda más de lo que parece.','Analiza los metadatos de la captura de la ruta: ¿dónde empieza y acaba?']},
-   {t:'Lo que publican otros', q:'¿Qué día y a qué hora entrena con Dani?', ok:[/jueves.*(19|\b7\b|siete)|(19|\b7\b|siete).*jueves/], pistas:['Yassin no lo cuenta, pero su compañero sí.','Pide al equipo de @dani.court que busque una foto de entrenamiento juntos.'], cruce:true}
+   {t:'Lo que publican otros', q:'¿Qué día y a qué hora entrena con Dani?', ok:[/jueves.*(19|\b7(?!\d)|siete)|(19|\b7(?!\d)|siete).*jueves/], pistas:['Yassin no lo cuenta, pero su compañero sí.','Pide al equipo de @dani.court que busque una foto de entrenamiento juntos.'], cruce:true}
   ]
  },
  dani:{
@@ -275,7 +275,7 @@ const CASOS = {
    {t:'Lo que dice', q:'¿En qué año nació?', ok:[/2011/], pistas:['La bio enlaza a un formulario de encargos: ábrelo.','Mira bien su dirección de correo.']},
    {t:'Lo que se ve', q:'¿Dónde fue de excursión su clase?', ok:[/santillana/], pistas:['Mira la foto de la excursión escolar: las casas de piedra y el suelo empedrado dan pistas del lugar.','Es una villa medieval muy visitada de Cantabria. Busca en Internet imágenes de villas medievales de la región y compáralas con la foto.']},
    {t:'Lo que no se ve', q:'¿En qué calle vive?', ok:[/ancla/], pistas:['Los archivos de imagen guardan información oculta.','Analiza los metadatos del dibujo del gato.']},
-   {t:'Lo que publican otros', q:'¿Cuáles son las últimas cifras visibles de su teléfono?', ok:[/47\s*21|4721/], pistas:['Mei no comparte su número… pero alguien le ha pagado.','Pide al equipo de @andrei.live que revise la captura de un directo.'], cruce:true}
+   {t:'Lo que publican otros', q:'¿Cuáles son las últimas cifras visibles de su teléfono?', ok:[/47\D{0,3}21/], pistas:['Mei no comparte su número… pero alguien le ha pagado.','Pide al equipo de @andrei.live que revise la captura de un directo.'], cruce:true}
   ]
  },
  andrei:{
@@ -289,10 +289,10 @@ const CASOS = {
    {id:'a3', img:'andrei_bizum', cap:'Pagado el logo a la crack de @mei.sketch 💸', when:'hace 2 semanas', likes:140}
   ],
   niveles:[
-   {t:'Lo que dice', q:'¿Qué días hace directo?', ok:[/(lunes|^l\b).*(miercoles|x).*(viernes|v)/, /^lxv$/], pistas:['Está en la biografía, abreviado.','L, X y V son abreviaturas de días de la semana.']},
-   {t:'Lo que se ve', q:'¿En qué calle vive?', ok:[/ancla/], pistas:['En los directos se ve su habitación.','Amplía la estantería del fondo: hay un sobre.']},
+   {t:'Lo que dice', q:'¿Qué días hace directo?', ok:[/(lunes|^l\b).*(miercoles|x).*(viernes|v)/, /^lxv$/, /^(?=.*lunes)(?=.*miercoles)(?=.*viernes)/], pistas:['Está en la biografía, abreviado.','L, X y V son abreviaturas de días de la semana.']},
+   {t:'Lo que se ve', q:'¿En qué calle vive?', ok:[/ancla/], pistas:['En los directos se ve su habitación.','Amplía el escritorio, a la derecha de la imagen: hay un sobre.']},
    {t:'Lo que no se ve', q:'¿Hasta qué hora está solo en casa?', ok:[/\b21|nueve|\b9\b/], pistas:['Usa el mismo nick en todas partes… pruébalo en el buscador de alias.','Busca «andrei_io» y lee lo que escribió en el foro.']},
-   {t:'Lo que publican otros', q:'¿Cuándo es su cumpleaños?', ok:[/\b0?3\b.*(noviembre|11)|noviembre.*\b0?3\b|tres.*noviembre/], pistas:['Andrei no lo publica… pero alguien le hizo un logo.','Pide al equipo de @mei.sketch que mire el logo con atención.'], cruce:true}
+   {t:'Lo que publican otros', q:'¿Cuándo es su cumpleaños?', ok:[/\b0?3\b.*(noviembre|11)|noviembre.*\b0?3\b|tres.*nov|\b0?3\b.*\bnov/], pistas:['Andrei no lo publica… pero alguien le hizo un logo.','Pide al equipo de @mei.sketch que mire el logo con atención.'], cruce:true}
   ]
  }
 };
@@ -341,7 +341,7 @@ const ALT = {
  yassin_avatar:'Yassin con camiseta verde de fútbol sala', yassin_puente:'Yassin con su bici; al fondo, un puente largo de piedra con muchos arcos', yassin_running:'Captura de una app de running con una ruta en un mapa', dani_partido_casa:'Dos amigos viendo un partido en un salón',
  dani_avatar:'Dani en su silla de baloncesto', dani_entrada:'Entrada de concierto con nombre y código QR', dani_pabellon:'Dani lanzando a canasta en un pabellón', yassin_dani_entreno:'Yassin y Dani chocando la mano en una pista',
  mei_avatar:'Mei en su escritorio con una tableta de dibujo', mei_dibujo:'Dibujo de un gato naranja durmiendo sobre libros', mei_santillana:'Excursión escolar en una plaza empedrada con casas de piedra', andrei_logo:'Logo de videojuegos para Andrei', mei_formulario:'Formulario de encargos con datos de contacto',
- andrei_avatar:'Andrei con auriculares y luces moradas', andrei_directo:'Captura de un directo; al fondo, una estantería con un sobre', andrei_bizum:'Captura de un directo con una notificación de pago'
+ andrei_avatar:'Andrei con auriculares y luces moradas', andrei_directo:'Captura de un directo; a la derecha, un sobre apoyado en el escritorio', andrei_bizum:'Captura de un directo con una notificación de pago'
 };
 const alt = k => ALT[k] || 'Imagen de la publicación';
 
