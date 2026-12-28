@@ -457,7 +457,7 @@ function buscar(){
 $('#alias-go').onclick = buscar;
 $('#lectura').onclick = e=>{ const on = document.body.classList.toggle('lectura'); e.target.setAttribute('aria-pressed', on); store.set('lectura', on); };
 if(store.get('lectura')){ document.body.classList.add('lectura'); $('#lectura').setAttribute('aria-pressed','true'); }
-$('#reiniciar').onclick = ()=>{ if(confirm('¿Reiniciar el progreso de este caso?')){ estados[caso] = {lvl:0,pts:0,pistas:{}}; save(); vista={post:null,pareja:false}; render(); } };
+$('#reiniciar').onclick = e=>{ const b=e.currentTarget; if(b.dataset.ok){ delete b.dataset.ok; b.textContent='Reiniciar caso'; estados[caso] = {lvl:0,pts:0,pistas:{}}; save(); vista={post:null,pareja:false}; render(); } else { b.dataset.ok='1'; b.textContent='¿Seguro? Pulsa otra vez'; setTimeout(()=>{ delete b.dataset.ok; b.textContent='Reiniciar caso'; },4000); } };
 const sel = $('#equipo');
 sel.innerHTML = Object.entries(CASOS).map(([k,c])=>`<option value="${k}">${k==='tutorial'?'Práctica · @toby.albar':c.equipo+' · @'+c.alias}</option>`).join('');
 sel.value = caso;
